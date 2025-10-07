@@ -1,0 +1,24 @@
+<div id="section-widget" class="flex-1 p-6">
+    <div class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold mb-6">Widget Installation</h2>
+        <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 mb-6">
+            <h3 class="text-lg font-semibold mb-4">Add to Your Website</h3>
+            <p class="text-gray-400 mb-4">Copy and paste this code before the closing &lt;/body&gt; tag:</p>
+            <div class="bg-gray-900 p-4 rounded-lg border border-gray-600 mb-4">
+                <code class="text-cyan-400 text-sm" id="widget-code">
+                    &lt;script src="widget-api.js" data-site="<span id="site-id">loading...</span>"&gt;&lt;/script&gt;
+                </code>
+            </div>
+            <button onclick="copyWidgetCode()" class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                Copy Code
+            </button>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
+            <h3 class="text-lg font-semibold mb-4">Test Widget</h3>
+            <p class="text-gray-400 mb-4">Preview how the widget will look:</p>
+            <button onclick="window.open('example.html', '_blank')" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                Open Preview
+            </button>
+        </div>
+    </div>
+</div>

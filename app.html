@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socketly Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item:hover { background: rgba(0, 188, 212, 0.1); }
+        .visitor-item:hover { background: rgba(255, 255, 255, 0.05); }
+        .online-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-gray-900 text-white h-screen overflow-hidden">
+    <!-- Notification System -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+    
+    <div class="flex h-full">
+        <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden hidden" onclick="toggleMobileMenu()"></div>
+        
+        <div id="sidebar" class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col fixed lg:relative z-50 h-full transform -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="p-6 border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-cyan-500 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">S</span>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold">Socketly</h1>
+                            <p class="text-sm text-gray-400">Dashboard</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileMenu()" class="lg:hidden text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4">
+                <div class="space-y-2">
+                    <a href="#" onclick="showSection('chats')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg bg-cyan-500 bg-opacity-20 text-cyan-400" id="nav-chats">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span class="font-medium">Live Chats</span>
+                        <span class="ml-auto bg-cyan-500 text-white text-xs px-2 py-1 rounded-full" id="chat-count">0</span>
+                    </a>
+                    <a href="#" onclick="showSection('visitors')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:text-white transition-colors" id="nav-visitors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                        <span class="font-medium">Visitors</span>
+                    </a>
+                    <a href="#" onclick="showSection('widget')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:text-white transition-colors" id="nav-widget">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                        </svg>
+                        <span class="font-medium">Widget Setup</span>
+                    </a>
+                    <a href="#" onclick="showSection('settings')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg text-gray-300 hover:text-white transition-colors" id="nav-settings">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span class="font-medium">Settings</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center">
+                                <span class="text-white font-medium" id="user-avatar">U</span>
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-800 online-dot"></div>
+                        </div>
+                        <div>
+                            <p class="font-medium" id="user-name">User</p>
+                            <p class="text-sm text-green-400">Online</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="toggleMobileMenu()" class="lg:hidden fixed top-4 left-4 z-30 bg-gray-800 text-white p-2 rounded-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+
+        <div class="flex-1 flex flex-col lg:ml-0">
+            <div id="main-content" class="flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let visitors = [];
+        let currentChatId = null;
+        let currentSection = 'chats';
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('socketly_token');
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`api/auth.php?action=verify&token=${token}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    initializeApp();
+                } else {
+                    localStorage.removeItem('socketly_token');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function initializeApp() {
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            showSection('chats');
+            loadVisitors();
+            setInterval(loadVisitors, 5000);
+        }
+        
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+        
+        checkAuth();
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // ESC to close current chat
+            if (e.key === 'Escape' && currentChatId) {
+                closeCurrentChat();
+            }
+            
+            // Ctrl/Cmd + Enter to send message
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                const messageInput = document.getElementById('message-input');
+                if (messageInput && !messageInput.disabled && messageInput.value.trim()) {
+                    sendMessage();
+                }
+            }
+            
+            // Arrow keys to navigate between chats
+            if (currentSection === 'chats' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                e.preventDefault();
+                navigateChats(e.key === 'ArrowUp' ? -1 : 1);
+            }
+        });
+        
+        function navigateChats(direction) {
+            const visitorItems = Array.from(document.querySelectorAll('.visitor-item:not([style*="display: none"])'));
+            if (visitorItems.length === 0) return;
+            
+            const currentIndex = visitorItems.findIndex(item => item.classList.contains('selected'));
+            let newIndex;
+            
+            if (currentIndex === -1) {
+                newIndex = direction > 0 ? 0 : visitorItems.length - 1;
+            } else {
+                newIndex = currentIndex + direction;
+                if (newIndex < 0) newIndex = visitorItems.length - 1;
+                if (newIndex >= visitorItems.length) newIndex = 0;
+            }
+            
+            visitorItems[newIndex].click();
+        }
+
+        async function showSection(section) {
+            currentSection = section;
+            
+            document.querySelectorAll('[id^="nav-"]').forEach(el => {
+                el.classList.remove('bg-cyan-500', 'bg-opacity-20', 'text-cyan-400');
+                el.classList.add('text-gray-300');
+            });
+            
+            const navItem = document.getElementById(`nav-${section}`);
+            navItem.classList.add('bg-cyan-500', 'bg-opacity-20', 'text-cyan-400');
+            navItem.classList.remove('text-gray-300');
+            
+            try {
+                const response = await fetch(`pages/${section}.html`);
+                const html = await response.text();
+                document.getElementById('main-content').innerHTML = html;
+                
+                if (section === 'chats') {
+                    initChatsPage();
+                } else if (section === 'settings') {
+                    initSettingsPage();
+                } else if (section === 'widget') {
+                    initWidgetPage();
+                }
+                
+                if (window.innerWidth < 1024) {
+                    toggleMobileMenu();
+                }
+            } catch (error) {
+                console.error('Failed to load section:', error);
+            }
+        }
+        
+        function initChatsPage() {
+            const sendBtn = document.querySelector('#send-button');
+            const messageInput = document.querySelector('#message-input');
+            const closeChatBtn = document.querySelector('#close-chat');
+            const endChatBtn = document.querySelector('#end-chat');
+            
+            if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+            if (messageInput) {
+                messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+                
+                // Auto-resize textarea effect
+                messageInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+                });
+            }
+            
+            if (closeChatBtn) {
+                closeChatBtn.addEventListener('click', closeCurrentChat);
+            }
+            
+            if (endChatBtn) {
+                endChatBtn.addEventListener('click', endCurrentChat);
+            }
+        }
+        
+        function closeCurrentChat() {
+            currentChatId = null;
+            document.getElementById('chat-info').classList.add('hidden');
+            document.getElementById('no-chat-selected').classList.remove('hidden');
+            document.getElementById('message-input').disabled = true;
+            document.getElementById('send-button').disabled = true;
+            document.getElementById('emoji-btn').disabled = true;
+            document.querySelector('#messages-area').innerHTML = '<div id="no-messages" class="text-center text-gray-500 mt-16"><svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg><p class="text-lg font-medium mb-2">No conversation selected</p><p class="text-sm">Choose a visitor from the sidebar to start chatting</p></div>';
+            document.querySelectorAll('.visitor-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+        }
+        
+        async function endCurrentChat() {
+            if (!currentChatId) return;
+            
+            if (!confirm('Are you sure you want to end this chat? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('api/chat.php?action=end_chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: currentChatId,
+                        agent_id: currentUser.id
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add ended chat banner
+                    const messagesArea = document.querySelector('#messages-area');
+                    const banner = document.createElement('div');
+                    banner.className = 'chat-ended-banner';
+                    banner.innerHTML = '🔚 Chat ended by agent';
+                    messagesArea.appendChild(banner);
+                    
+                    // Disable input
+                    document.getElementById('message-input').disabled = true;
+                    document.getElementById('send-button').disabled = true;
+                    document.getElementById('emoji-btn').disabled = true;
+                    
+                    // Update status
+                    const statusEl = document.getElementById('chat-status');
+                    statusEl.textContent = 'Ended';
+                    statusEl.className = 'px-2 py-1 bg-red-500 text-red-100 text-xs font-medium rounded-full';
+                    
+                    // Mark visitor item as ended
+                    const selectedItem = document.querySelector('.visitor-item.selected');
+                    if (selectedItem) {
+                        selectedItem.classList.add('ended');
+                    }
+                    
+                    showNotification('Chat ended successfully', 'success');
+                    loadVisitors(); // Refresh visitor list
+                } else {
+                    showNotification('Failed to end chat: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Failed to end chat:', error);
+                alert('Failed to end chat. Please try again.');
+            }
+        }
+        
+        function initSettingsPage() {
+            document.getElementById('settings-name').value = currentUser.name;
+            document.getElementById('settings-email').value = currentUser.email;
+            document.getElementById('account-site-id').textContent = currentUser.site_id;
+        }
+        
+        function initWidgetPage() {
+            document.getElementById('site-id').textContent = currentUser.site_id;
+        }
+
+        async function loadVisitors() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`api/chat.php?action=get_visitors&site_id=${currentUser.site_id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    visitors = data.visitors;
+                    document.getElementById('chat-count').textContent = visitors.length;
+                    
+                    if (currentSection === 'chats') {
+                        renderVisitors();
+                        // Auto-refresh messages if chat is active
+                        if (currentChatId) {
+                            loadMessages(currentChatId, true);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load visitors:', error);
+            }
+        }
+        
+        function renderVisitors() {
+            const container = document.getElementById('visitors-list');
+            const statusEl = document.getElementById('visitors-status');
+            const mobileCount = document.getElementById('visitors-count-mobile');
+            
+            if (!container) return;
+            
+            if (visitors.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                        <p class="font-medium mb-1">No active visitors</p>
+                        <p class="text-sm">Visitors will appear here when they start chatting</p>
+                    </div>
+                `;
+                statusEl.textContent = 'No active visitors';
+                mobileCount.textContent = '0';
+                return;
+            }
+            
+            container.innerHTML = '';
+            statusEl.textContent = `${visitors.length} active visitor${visitors.length !== 1 ? 's' : ''}`;
+            mobileCount.textContent = visitors.length;
+            
+            visitors.forEach(visitor => {
+                const lastMessageTime = visitor.last_message_time ? 
+                    formatTime(visitor.last_message_time) : 'No messages';
+                    
+                const visitorEl = document.createElement('div');
+                visitorEl.className = `visitor-item ${
+                    visitor.chat_status === 'waiting' ? 'unread' : 
+                    visitor.chat_status === 'ended' ? 'ended' : ''
+                }`;
+                visitorEl.dataset.status = visitor.chat_status;
+                visitorEl.dataset.chatId = visitor.chat_id;
+                visitorEl.onclick = () => selectVisitor(visitor.id, visitor.chat_id, visitor);
+                
+                // Add double-click to quickly end chat
+                visitorEl.ondblclick = (e) => {
+                    e.preventDefault();
+                    if (visitor.chat_status === 'active') {
+                        selectVisitor(visitor.id, visitor.chat_id, visitor);
+                        setTimeout(() => endCurrentChat(), 100);
+                    }
+                };
+                
+                const statusColor = visitor.chat_status === 'waiting' ? 'bg-yellow-500 border-yellow-400' : 
+                                  visitor.chat_status === 'active' ? 'bg-green-500 border-green-400' : 
+                                  visitor.chat_status === 'ended' ? 'bg-red-500 border-red-400' : 'bg-gray-500 border-gray-400';
+                const borderColor = visitor.chat_status === 'waiting' ? 'border-l-4 border-yellow-500' : 
+                                  visitor.chat_status === 'active' ? 'border-l-4 border-green-500' : 
+                                  visitor.chat_status === 'ended' ? 'border-l-4 border-red-500' : 'border-l-4 border-gray-500';
+                
+                visitorEl.className += ` ${borderColor}`;
+                
+                visitorEl.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <div class="relative">
+                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center border-2 ${
+                                visitor.chat_status === 'waiting' ? 'border-red-400' : 
+                                visitor.chat_status === 'active' ? 'border-green-400' : 'border-gray-400'
+                            }">
+                                <span class="text-white font-semibold">${visitor.name ? visitor.name.charAt(0).toUpperCase() : 'A'}</span>
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-4 h-4 ${statusColor} rounded-full border-2 border-gray-800"></div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between mb-1">
+                                <p class="visitor-name font-medium text-white truncate">${visitor.name || 'Anonymous Visitor'}</p>
+                                <span class="text-xs text-gray-400 flex-shrink-0 ml-2">${lastMessageTime}</span>
+                            </div>
+                            <p class="text-sm text-gray-400 truncate mb-2">${visitor.last_message || 'No messages yet'}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2 text-xs text-gray-500">
+                                    <span>${visitor.browser || 'Unknown'}</span>
+                                    <span>•</span>
+                                    <span>${visitor.country || 'Unknown'}</span>
+                                </div>
+                                ${visitor.chat_status === 'waiting' ? 
+                                    '<span class="px-2 py-1 bg-yellow-500 text-yellow-900 text-xs font-medium rounded-full">New</span>' : 
+                                    visitor.chat_status === 'active' ? 
+                                    '<span class="px-2 py-1 bg-green-500 text-green-100 text-xs font-medium rounded-full">Active</span>' : 
+                                    visitor.chat_status === 'ended' ? 
+                                    '<span class="px-2 py-1 bg-red-500 text-red-100 text-xs font-medium rounded-full">Ended</span>' : ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(visitorEl);
+            });
+        }
+        
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            return date.toLocaleDateString();
+        }
+        
+        async function selectVisitor(visitorId, chatId, visitorData) {
+            if (!chatId) return;
+            
+            // Don't allow selecting ended chats for new messages
+            if (visitorData.chat_status === 'ended') {
+                if (!confirm('This chat has ended. Do you want to view the conversation history?')) {
+                    return;
+                }
+            }
+            
+            // Always update current chat ID first
+            currentChatId = chatId;
+            
+            // Update UI selection - find the correct element
+            document.querySelectorAll('.visitor-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Find and select the clicked item
+            const clickedItem = document.querySelector(`[data-chat-id="${chatId}"]`);
+            if (clickedItem) {
+                clickedItem.classList.add('selected');
+            }
+            
+            // Show chat info
+            document.getElementById('no-chat-selected').classList.add('hidden');
+            document.getElementById('chat-info').classList.remove('hidden');
+            
+            // Update chat header
+            document.getElementById('visitor-name').textContent = visitorData.name || 'Anonymous Visitor';
+            document.getElementById('visitor-location').textContent = visitorData.country || 'Unknown Location';
+            document.getElementById('visitor-browser').textContent = visitorData.browser || 'Unknown Browser';
+            document.getElementById('visitor-avatar').innerHTML = `<span class="text-white font-medium text-sm">${(visitorData.name || 'A').charAt(0).toUpperCase()}</span>`;
+            
+            // Update status
+            const statusEl = document.getElementById('chat-status');
+            const status = visitorData.chat_status;
+            statusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+            statusEl.className = `px-2 py-1 text-xs font-medium rounded-full ${
+                status === 'waiting' ? 'bg-yellow-500 text-yellow-900' :
+                status === 'active' ? 'bg-green-500 text-green-100' :
+                status === 'ended' ? 'bg-red-500 text-red-100' :
+                'bg-gray-500 text-gray-100'
+            }`;
+            
+            // Enable/disable message input based on chat status
+            const isEnded = status === 'ended';
+            document.getElementById('message-input').disabled = isEnded;
+            document.getElementById('send-button').disabled = isEnded;
+            document.getElementById('emoji-btn').disabled = isEnded;
+            
+            if (isEnded) {
+                document.getElementById('message-input').placeholder = 'This chat has ended';
+            } else {
+                document.getElementById('message-input').placeholder = 'Type your message...';
+            }
+            
+            // Hide mobile sidebar
+            if (window.innerWidth < 1024) {
+                document.getElementById('visitors-sidebar').classList.remove('show');
+                document.getElementById('mobile-overlay').classList.add('hidden');
+            }
+            
+            // Auto-join waiting chats
+            if (visitorData.chat_status === 'waiting') {
+                await joinChat(chatId);
+            }
+            
+            await loadMessages(chatId);
+        }
+        
+        async function loadMessages(chatId, isRefresh = false) {
+            try {
+                const response = await fetch(`api/chat.php?action=get_messages&chat_id=${chatId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderMessages(data.messages, isRefresh);
+                }
+            } catch (error) {
+                console.error('Failed to load messages:', error);
+            }
+        }
+        
+        function renderMessages(messages, isRefresh = false) {
+            const container = document.querySelector('#messages-area');
+            const noMessages = document.getElementById('no-messages');
+            
+            if (messages.length === 0) {
+                if (noMessages) {
+                    noMessages.classList.remove('hidden');
+                    container.innerHTML = '';
+                    container.appendChild(noMessages);
+                }
+                return;
+            }
+            
+            if (noMessages) {
+                noMessages.classList.add('hidden');
+            }
+            
+            // Store scroll position for refresh
+            const wasAtBottom = isRefresh && (container.scrollTop + container.clientHeight >= container.scrollHeight - 10);
+            
+            container.innerHTML = '';
+            
+            messages.forEach((message, index) => {
+                const isAgent = message.sender_type === 'agent';
+                const isSystem = message.sender_type === 'system';
+                const prevMessage = messages[index - 1];
+                const showAvatar = !prevMessage || prevMessage.sender_type !== message.sender_type;
+                const showTime = !prevMessage || 
+                    new Date(message.sent_at) - new Date(prevMessage.sent_at) > 300000; // 5 minutes
+                
+                const messageEl = document.createElement('div');
+                
+                if (isSystem) {
+                    messageEl.className = 'flex justify-center mb-4';
+                    const isEndMessage = message.message.includes('ended');
+                    messageEl.innerHTML = `
+                        <div class="${
+                            isEndMessage ? 'bg-red-900/20 border-red-500/30 text-red-300' : 'bg-gray-700 text-gray-300 border-gray-600'
+                        } px-3 py-1 rounded-full text-xs border">
+                            ${escapeHtml(message.message)}
+                        </div>
+                    `;
+                } else {
+                    messageEl.className = `flex ${isAgent ? 'justify-end' : 'justify-start'} mb-4`;
+                    messageEl.innerHTML = `
+                        <div class="flex items-end space-x-2 max-w-xs lg:max-w-sm xl:max-w-md ${isAgent ? 'flex-row-reverse space-x-reverse' : ''}">
+                            ${showAvatar ? `
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                                    isAgent ? 'bg-cyan-500 border-2 border-cyan-400' : 'bg-gradient-to-br from-blue-500 to-purple-600 border-2 border-blue-400'
+                                }">
+                                    <span class="text-white text-xs font-medium">${isAgent ? currentUser.name.charAt(0).toUpperCase() : 'V'}</span>
+                                </div>
+                            ` : '<div class="w-8"></div>'}
+                            <div class="${isAgent ? 'text-right' : 'text-left'}">
+                                <div class="message-bubble ${
+                                    isAgent ? 'message-agent' : 'message-visitor'
+                                } ${!showAvatar ? (isAgent ? 'mr-10' : 'ml-10') : ''}">
+                                    <p class="text-sm leading-relaxed">${escapeHtml(message.message)}</p>
+                                </div>
+                                ${showTime ? `
+                                    <p class="text-xs text-gray-500 mt-1 ${isAgent ? 'text-right' : 'text-left'}">
+                                        ${formatMessageTime(message.sent_at)}
+                                    </p>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                container.appendChild(messageEl);
+            });
+            
+            // Scroll to bottom if it's a new load or user was at bottom
+            if (!isRefresh || wasAtBottom) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+        
+        function formatMessageTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const isToday = date.toDateString() === now.toDateString();
+            
+            if (isToday) {
+                return date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            } else {
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }
+        }
+        
+        function addMessageToUI(message) {
+            const container = document.querySelector('#messages-area');
+            const noMessages = document.getElementById('no-messages');
+            
+            if (noMessages) {
+                noMessages.remove();
+            }
+            
+            const isAgent = message.sender_type === 'agent';
+            const messageEl = document.createElement('div');
+            messageEl.className = `flex ${isAgent ? 'justify-end' : 'justify-start'} mb-4`;
+            
+            messageEl.innerHTML = `
+                <div class="flex items-end space-x-2 max-w-xs lg:max-w-sm xl:max-w-md ${isAgent ? 'flex-row-reverse space-x-reverse' : ''}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                        isAgent ? 'bg-cyan-500 border-2 border-cyan-400' : 'bg-gradient-to-br from-blue-500 to-purple-600 border-2 border-blue-400'
+                    }">
+                        <span class="text-white text-xs font-medium">${isAgent ? currentUser.name.charAt(0).toUpperCase() : 'V'}</span>
+                    </div>
+                    <div class="${isAgent ? 'text-right' : 'text-left'}">
+                        <div class="message-bubble ${
+                            isAgent ? 'message-agent' : 'message-visitor'
+                        }">
+                            <p class="text-sm leading-relaxed">${escapeHtml(message.message)}</p>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1 ${isAgent ? 'text-right' : 'text-left'}">
+                            Just now
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(messageEl);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyWidgetCode() {
+            const code = document.getElementById('widget-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Widget code copied to clipboard!');
+            });
+        }
+
+        function saveSettings() {
+            const name = document.getElementById('settings-name').value;
+            const email = document.getElementById('settings-email').value;
+            
+            const updatedUser = { ...user, name, email };
+            localStorage.setItem('socketly_user', JSON.stringify(updatedUser));
+            
+            document.getElementById('user-name').textContent = name;
+            document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+            
+            alert('Settings saved successfully!');
+        }
+
+        async function sendMessage() {
+            const input = document.querySelector('#message-input');
+            const sendBtn = document.querySelector('#send-button');
+            const sendText = document.querySelector('#send-text');
+            const sendIcon = document.querySelector('#send-icon');
+            const message = input.value.trim();
+            
+            if (!message || !currentChatId) return;
+            
+            // Show sending state
+            sendBtn.disabled = true;
+            sendText.textContent = 'Sending...';
+            sendIcon.classList.add('animate-spin');
+            
+            try {
+                const response = await fetch('api/chat.php?action=send_message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: currentChatId,
+                        message: message,
+                        sender_type: 'agent',
+                        sender_id: currentUser.id
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    input.value = '';
+                    input.style.height = 'auto';
+                    
+                    // Add message to UI immediately
+                    addMessageToUI({
+                        message: message,
+                        sender_type: 'agent',
+                        sent_at: new Date().toISOString(),
+                        sender_name: currentUser.name
+                    });
+                    
+                    loadVisitors(); // Refresh visitor list
+                } else {
+                    throw new Error(data.error || 'Failed to send message');
+                }
+            } catch (error) {
+                console.error('Failed to send message:', error);
+                // Show error state briefly
+                sendText.textContent = 'Failed';
+                setTimeout(() => {
+                    sendText.textContent = 'Send';
+                }, 2000);
+            } finally {
+                sendBtn.disabled = false;
+                sendText.textContent = 'Send';
+                sendIcon.classList.remove('animate-spin');
+            }
+        }
+        
+        function copyWidgetCode() {
+            const code = document.getElementById('widget-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Widget code copied to clipboard!');
+            });
+        }
+        
+        function saveSettings() {
+            alert('Settings saved successfully!');
+        }
+        
+        async function joinChat(chatId) {
+            try {
+                const response = await fetch('api/chat.php?action=join_chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        agent_id: currentUser.id
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Update status immediately
+                    const statusEl = document.getElementById('chat-status');
+                    statusEl.textContent = 'Active';
+                    statusEl.className = 'px-2 py-1 bg-green-500 text-green-100 text-xs font-medium rounded-full';
+                    
+                    // Refresh visitor list to update status
+                    loadVisitors();
+                }
+            } catch (error) {
+                console.error('Failed to join chat:', error);
+            }
+        }
+        
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500 border-green-400',
+                error: 'bg-red-500 border-red-400',
+                warning: 'bg-yellow-500 border-yellow-400',
+                info: 'bg-blue-500 border-blue-400'
+            };
+            
+            notification.className = `${colors[type]} border text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+        
+        function logout() {
+            localStorage.removeItem('socketly_user');
+            localStorage.removeItem('socketly_token');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

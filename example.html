@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Example Website with Socketly Widget</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature h3 {
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero">
+        <div class="container">
+            <h1>Welcome to Our Website</h1>
+            <p>Experience our amazing products and services with live support</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="features">
+            <div class="feature">
+                <h3>🚀 Fast Performance</h3>
+                <p>Our platform delivers lightning-fast performance with optimized code and modern architecture.</p>
+            </div>
+            <div class="feature">
+                <h3>💬 Live Support</h3>
+                <p>Get instant help from our support team using the chat widget in the bottom-right corner.</p>
+            </div>
+            <div class="feature">
+                <h3>🔒 Secure & Reliable</h3>
+                <p>Your data is protected with enterprise-grade security and 99.9% uptime guarantee.</p>
+            </div>
+        </div>
+
+        <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+            <h2>Need Help?</h2>
+            <p>Click the chat icon in the bottom-right corner to start a conversation with our support team. We're here
+                to help!</p>
+            <p><strong>Try it now:</strong> The Socketly widget is embedded on this page and ready to use.</p>
+        </div>
+    </div>
+
+
+    <script src="widget-api.js" data-site="site-18508d7359"></script>
+
+</body>
+
+</html>
